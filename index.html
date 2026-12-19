@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>随身词典（跨设备同步版）</title>
   <style>
     :root {
@@ -30,7 +33,9 @@
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
+    .title-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     h1 { margin: 0; font-size: 20px; }
+    .ver { font-size: 11px; color: var(--muted); }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
       border: 1px solid var(--border);
@@ -126,7 +131,10 @@
 <body>
   <div class="app">
     <div class="header">
-      <h1>随身词典（跨设备同步）</h1>
+      <div class="title-wrap">
+        <h1>随身词典（跨设备同步）</h1>
+        <span class="ver" id="buildVer">build: edit-v3</span>
+      </div>
       <div class="actions">
         <button type="button" class="primary" id="syncBtn">同步表格</button>
         <button type="button" id="openAddBtn">+ 新增/更新</button>
@@ -137,7 +145,7 @@
     <input id="q" class="search" type="search" placeholder="搜索日语、中文、拼音或备注..." />
 
     <div class="meta">
-      <span id="status">未配置同步链接（点击词条可修改）</span>
+      <span id="status">未配置同步链接（点击词条或“修改”可编辑）</span>
       <button type="button" id="clearCacheBtn">清空本地缓存</button>
     </div>
 
@@ -169,6 +177,7 @@
 
   <script>
     (function () {
+      const BUILD_TAG = "edit-v3";
       const KEYS = {
         csvUrl: "dict_sync_csv_url_v1",
         gasUrl: "dict_sync_gas_url_v1",
@@ -575,6 +584,7 @@
       qInput.addEventListener("input", render);
       qInput.addEventListener("compositionend", render);
 
+      document.getElementById("buildVer").textContent = `build: ${BUILD_TAG}`;
       remoteWords = readJson(KEYS.cache, []);
       pendingWords = readJson(KEYS.pending, []);
       const lastSync = readStorage(KEYS.syncTime, "");
